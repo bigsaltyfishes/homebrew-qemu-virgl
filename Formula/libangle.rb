@@ -17,6 +17,11 @@ class Libangle < Formula
   version "main"
   license "BSD-3-Clause"
 
+  bottle do
+    root_url "https://github.com/bigsaltyfishes/homebrew-qemu-virgl/releases/download/latest"
+    sha256 cellar: :any, arm64_golden_gate: "21a84eef185abea781fc4464701511441b4f74cda9f58a5cbb6c7d8874000385"
+  end
+
 
   # keg_only: ANGLE's public headers are installed into the shared prefix, so a
   # linked keg would put ANGLE's EGL/GLES/KHR headers on the default include
@@ -97,12 +102,12 @@ class Libangle < Formula
 
   resource "chromium-build" do
     url "https://chromium.googlesource.com/chromium/src/build.git",
-        revision: "822ac39e5e92a4774f22666306c5beb40626cf20"
+        revision: "58f58cca3ed5017c6d99504143bcdf61e29de828"
   end
 
   resource "chromium-testing" do
     url "https://chromium.googlesource.com/chromium/src/testing.git",
-        revision: "72f0165f0b425b7d3a86ebcaa74aeac3356bda3c"
+        revision: "8044cac8b39e077bddc8f1f94c21b3a5b541430c"
   end
 
   resource "vulkan-headers" do
@@ -112,7 +117,7 @@ class Libangle < Formula
 
   resource "chromium-zlib" do
     url "https://chromium.googlesource.com/chromium/src/third_party/zlib.git",
-        revision: "401d1853956d408bfd327ee5e54c1c7b67086f87"
+        revision: "d3dca4b5a736756273972a460d6c249bc5aa006b"
   end
 
   # `third_party/zstd/src` is a gitlink to facebook/zstd. DEPS names
@@ -136,12 +141,12 @@ class Libangle < Formula
 
   resource "spirv-headers" do
     url "https://github.com/KhronosGroup/SPIRV-Headers.git",
-        revision: "50184103b19027f5c7080060712d6a9470cf59ee"
+        revision: "f6f78c717057ac7f5f3ea021f3f962aaf9d4da7e"
   end
 
   resource "spirv-tools" do
     url "https://github.com/KhronosGroup/SPIRV-Tools.git",
-        revision: "8903ea3e94370b9341cfe7c95a8274b3ae783b1b"
+        revision: "b1d2dc272aee6e6c9454d202fe88cbcbbeaab72c"
   end
 
   resource "astc-encoder" do

@@ -22,6 +22,11 @@ class Kosmickrisp < Formula
   version "main"
   license "MIT"
 
+  bottle do
+    root_url "https://github.com/bigsaltyfishes/homebrew-qemu-virgl/releases/download/latest"
+    sha256 arm64_golden_gate: "641d5accdf26c7e4fc25b29e0d98cb326b4be7a7010fd6a49ecff7152e71c32b"
+  end
+
 
   # Core's mesa installs the same ICD manifest name; keep this keg out of the
   # shared prefix so the two never fight over share/vulkan/icd.d. Consumers

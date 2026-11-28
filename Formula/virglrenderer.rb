@@ -13,6 +13,11 @@ class Virglrenderer < Formula
   version "main"
   license "MIT"
 
+  bottle do
+    root_url "https://github.com/bigsaltyfishes/homebrew-qemu-virgl/releases/download/latest"
+    sha256 arm64_golden_gate: "a9be4eff09b8698b98b216b822e659166f4cd76266e5fbfda8a99c3cfeec755d"
+  end
+
 
   keg_only "it shadows the core virglrenderer formula"
 

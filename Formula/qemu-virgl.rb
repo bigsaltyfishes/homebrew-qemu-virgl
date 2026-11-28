@@ -18,6 +18,11 @@ class QemuVirgl < Formula
   version "master"
   license "GPL-2.0-only"
 
+  bottle do
+    root_url "https://github.com/bigsaltyfishes/homebrew-qemu-virgl/releases/download/latest"
+    sha256 arm64_golden_gate: "61087fb7a705ea29f3d30b5d702a97cc21e3d94cfa0fe856297fe8c70adca98d"
+  end
+
 
   # keg_only: this tap intentionally replaces the standard `qemu` keg. Without
   # this line, `brew install` links qemu-system-aarch64/qemu-img/etc. into

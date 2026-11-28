@@ -6,6 +6,11 @@ class LibepoxyAngle < Formula
   version "master"
   license "MIT"
 
+  bottle do
+    root_url "https://github.com/bigsaltyfishes/homebrew-qemu-virgl/releases/download/latest"
+    sha256 cellar: :any, arm64_golden_gate: "feba461cea2bfa1c893523ecd0e8276493643574be49b07039ea26da0b889ec1"
+  end
+
 
   # keg_only: this tap intentionally replaces the standard `libepoxy` and both
   # ship headers at include/epoxy/*. Installing ours into /opt/homebrew would
