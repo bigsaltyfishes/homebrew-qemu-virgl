@@ -43,6 +43,7 @@ env:
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: xcode-27
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
@@ -61,14 +62,14 @@ jobs:
           # building, so branch moves on ANGLE main never cause stale-pin failures.
           ./script/update-angle-deps.rb
           # Tap the repository using file:// URL to use local checkout
-          brew tap milesbuckton/qemu-virgl file://${{ github.workspace }}
-          brew trust milesbuckton/qemu-virgl
+          brew tap bigsaltyfishes/qemu-virgl file://${{ github.workspace }}
+          brew trust bigsaltyfishes/qemu-virgl
           # `brew tap` clones Git HEAD from file://, which misses any uncommitted
           # changes in the workspace (such as the ANGLE DEPS revision bumps made
           # above). Sync the workspace formulae into the tap before building.
-          cp -f Formula/*.rb "$(brew --repository milesbuckton/qemu-virgl)"/Formula/
+          cp -f Formula/*.rb "$(brew --repository bigsaltyfishes/qemu-virgl)"/Formula/
           # Verify tap is set up correctly
-          brew tap-info milesbuckton/qemu-virgl
+          brew tap-info bigsaltyfishes/qemu-virgl
           # Strip any `rebuild N` from the tapped formulae BEFORE building:
           # `brew bottle` stamps `.N` onto the archive name (and
           # `brew bottle --merge` writes it back into the bottle block), so a
@@ -86,7 +87,7 @@ jobs:
           # rebuild: the real guard is `--no-rebuild` in "Create bottles".
           # This sed stays as a belt-and-braces check. See AGENTS.md.
           sed -i '' -e '/^[[:space:]]*rebuild[[:space:]]*[0-9]/d' \
-            "$(brew --repository milesbuckton/qemu-virgl)"/Formula/*.rb
+            "$(brew --repository bigsaltyfishes/qemu-virgl)"/Formula/*.rb
 
       - name: Clear Homebrew cache
         # Remove any cached repo state so every build clones fresh source
@@ -119,7 +120,7 @@ jobs:
           # genuine gn install failure must fail the job here — otherwise the
           # failure resurfaces two steps later as an opaque "gn: command not
           # found" inside the libangle build.
-          brew install --build-from-source --formula milesbuckton/qemu-virgl/gn
+          brew install --build-from-source --formula bigsaltyfishes/qemu-virgl/gn
 
       # kosmickrisp goes first: virglrenderer depends on it (macOS 26+), and
       # if it were not already built here, installing virglrenderer would
@@ -133,10 +134,10 @@ jobs:
       # anything is released.
       - name: Build dependencies
         run: |
-          brew install --build-bottle --formula milesbuckton/qemu-virgl/kosmickrisp --verbose
-          brew install --build-bottle --formula milesbuckton/qemu-virgl/libangle --verbose
-          brew install --build-bottle --formula milesbuckton/qemu-virgl/libepoxy-angle --verbose
-          brew install --build-bottle --formula milesbuckton/qemu-virgl/virglrenderer --verbose
+          brew install --build-bottle --formula bigsaltyfishes/qemu-virgl/kosmickrisp --verbose
+          brew install --build-bottle --formula bigsaltyfishes/qemu-virgl/libangle --verbose
+          brew install --build-bottle --formula bigsaltyfishes/qemu-virgl/libepoxy-angle --verbose
+          brew install --build-bottle --formula bigsaltyfishes/qemu-virgl/virglrenderer --verbose
 
       - name: Build qemu-virgl
         run: |
@@ -161,14 +162,14 @@ jobs:
           # own output on success, so a broken build used to look like an empty
           # keg and only surface minutes later as "qemu-system-aarch64: No such
           # file or directory" in the Test step — with no record of why.
-          if ! brew install --build-bottle --formula milesbuckton/qemu-virgl/qemu-virgl --verbose; then
+          if ! brew install --build-bottle --formula bigsaltyfishes/qemu-virgl/qemu-virgl --verbose; then
             echo "::error::qemu-virgl install failed — a broken build is being bottled as stale"
             exit 1
           fi
 
       - name: Test installation
         run: |
-          QV=$(brew --prefix milesbuckton/qemu-virgl/qemu-virgl)/bin
+          QV=$(brew --prefix bigsaltyfishes/qemu-virgl/qemu-virgl)/bin
           "$QV/qemu-system-aarch64" --version
           "$QV/qemu-img" --version
 
@@ -176,6 +177,8 @@ jobs:
       # every probe under `set +e`, so it could not fail the job — and its
       # central probe grepped the QEMU binary for "libangle", which never
       # matches, because libepoxy dlopens EGL rather than linking it.
+      - name: Verify x86_64 TCG, SLIRP and GL
+        run: bash ./script/verify-x86_64.sh
       - name: Verify GPU wiring
         run: ./script/verify-gpu-wiring.sh
 
@@ -248,8 +251,8 @@ jobs:
               ;;
           esac
           for formula in gn libangle libepoxy-angle virglrenderer qemu-virgl kosmickrisp; do
-            echo "=== brew test milesbuckton/qemu-virgl/${formula} ==="
-            brew test --force "milesbuckton/qemu-virgl/${formula}"
+            echo "=== brew test bigsaltyfishes/qemu-virgl/${formula} ==="
+            brew test --force "bigsaltyfishes/qemu-virgl/${formula}"
           done
 
       - name: Create bottles
@@ -283,17 +286,17 @@ jobs:
           # half-installed keg, which then failed only at `brew install` time
           # on a user's machine.
           for formula in libangle libepoxy-angle virglrenderer qemu-virgl kosmickrisp; do
-            if ! brew list --formula "milesbuckton/qemu-virgl/${formula}" >/dev/null 2>&1; then
-              echo "::error::milesbuckton/qemu-virgl/${formula} is not installed; refusing to bottle"
+            if ! brew list --formula "bigsaltyfishes/qemu-virgl/${formula}" >/dev/null 2>&1; then
+              echo "::error::bigsaltyfishes/qemu-virgl/${formula} is not installed; refusing to bottle"
               exit 1
             fi
           done
 
-          brew bottle --json --no-rebuild --root-url "$ROOT_URL" milesbuckton/qemu-virgl/libangle
-          brew bottle --json --no-rebuild --root-url "$ROOT_URL" milesbuckton/qemu-virgl/libepoxy-angle
-          brew bottle --json --no-rebuild --root-url "$ROOT_URL" milesbuckton/qemu-virgl/virglrenderer
-          brew bottle --json --no-rebuild --root-url "$ROOT_URL" milesbuckton/qemu-virgl/qemu-virgl
-          brew bottle --json --no-rebuild --root-url "$ROOT_URL" milesbuckton/qemu-virgl/kosmickrisp
+          brew bottle --json --no-rebuild --root-url "$ROOT_URL" bigsaltyfishes/qemu-virgl/libangle
+          brew bottle --json --no-rebuild --root-url "$ROOT_URL" bigsaltyfishes/qemu-virgl/libepoxy-angle
+          brew bottle --json --no-rebuild --root-url "$ROOT_URL" bigsaltyfishes/qemu-virgl/virglrenderer
+          brew bottle --json --no-rebuild --root-url "$ROOT_URL" bigsaltyfishes/qemu-virgl/qemu-virgl
+          brew bottle --json --no-rebuild --root-url "$ROOT_URL" bigsaltyfishes/qemu-virgl/kosmickrisp
 
           # `brew bottle` names archives <formula>--<version>.<tag>.bottle.tar.gz
           # (double dash), but Homebrew resolves the download URL as
@@ -437,12 +440,12 @@ jobs:
 
       - name: Set up tap
         run: |
-          brew tap milesbuckton/qemu-virgl file://${{ github.workspace }}
-          brew trust milesbuckton/qemu-virgl
+          brew tap bigsaltyfishes/qemu-virgl file://${{ github.workspace }}
+          brew trust bigsaltyfishes/qemu-virgl
           # `brew tap` clones Git HEAD from file://, which misses uncommitted
           # changes in the workspace (such as Formula/libangle.rb restored from
           # publish build artifacts). Sync workspace formulae into the tap.
-          cp -f Formula/*.rb "$(brew --repository milesbuckton/qemu-virgl)"/Formula/
+          cp -f Formula/*.rb "$(brew --repository bigsaltyfishes/qemu-virgl)"/Formula/
 
       - name: Merge bottle blocks into formulae
         env:
@@ -481,7 +484,7 @@ jobs:
           # $(brew --repository)/Library/Taps, so copy the merged formulae back
           # into the workspace before committing. Ask brew where the tap lives
           # rather than hardcoding the Taps path.
-          cp "$(brew --repository milesbuckton/qemu-virgl)"/Formula/*.rb Formula/
+          cp "$(brew --repository bigsaltyfishes/qemu-virgl)"/Formula/*.rb Formula/
 
           # Guard: `rebuild N` in the bottle JSON is copied verbatim into the
           # formula's bottle block by `brew bottle --merge` (the DSL only
@@ -553,31 +556,14 @@ jobs:
                 break
               fi
 
-              # Keep the root commit's message AND authorship: the tap's one
-              # commit should keep its identity, not gain a new one per publish.
-              ROOT_COMMIT=$(git rev-list --max-parents=0 HEAD)
-              FOLDED=$(git log --oneline --no-decorate "$ROOT_COMMIT..HEAD")
-              if [ -n "$FOLDED" ]; then
-                echo "::warning::squashing these commits on main into the root commit:"
-                echo "$FOLDED"
-              fi
-
-              # `--orphan` leaves the index and worktree alone, so the staged
-              # bottle blocks carry over and the commit below is origin/main's
-              # tree plus this run's blocks, with no parent at all.
-              git checkout --orphan _squash
-              git commit -q -C "$ROOT_COMMIT"
-              git branch -f main _squash
-              git checkout -q main
-              git branch -D _squash
-
-              if git push --force-with-lease origin main; then
-                echo "Pushed the squashed bottle-block commit (attempt ${attempt})"
+              git commit -m "Update bottle blocks"
+              if git push origin HEAD:main; then
+                echo "Pushed the bottle-block commit (attempt ${attempt})"
                 break
               fi
               echo "::warning::push attempt ${attempt} rejected; refolding onto the new origin/main"
               if [ "$attempt" = 3 ]; then
-                echo "::error::could not push the squashed bottle-block commit to main"
+                echo "::error::could not push the bottle-block commit to main"
                 exit 1
               fi
             done
@@ -660,11 +646,11 @@ jobs:
 
       - name: Set up tap
         run: |
-          brew tap milesbuckton/qemu-virgl file://${{ github.workspace }}
-          brew trust milesbuckton/qemu-virgl
+          brew tap bigsaltyfishes/qemu-virgl file://${{ github.workspace }}
+          brew trust bigsaltyfishes/qemu-virgl
           # Sync workspace formulae into the tap before verifying.
-          cp -f Formula/*.rb "$(brew --repository milesbuckton/qemu-virgl)"/Formula/
-          brew tap-info milesbuckton/qemu-virgl
+          cp -f Formula/*.rb "$(brew --repository bigsaltyfishes/qemu-virgl)"/Formula/
+          brew tap-info bigsaltyfishes/qemu-virgl
 
       # Clear cache so a stale pour doesn't satisfy the install. The
       # `publish` job already cleared its cache, but `verify` is a fresh
@@ -682,7 +668,9 @@ jobs:
       - name: Install from bottles
         run: |
           echo "Installing pre-built bottles..."
-          brew install milesbuckton/qemu-virgl/qemu-virgl
+          brew install bigsaltyfishes/qemu-virgl/qemu-virgl
+          poured="$(brew info --json=v2 bigsaltyfishes/qemu-virgl/qemu-virgl | ruby -rjson -e 'puts JSON.parse(STDIN.read)["formulae"][0]["installed"][0]["poured_from_bottle"]')"
+          test "$poured" = true
 
       # KosmicKrisp was already poured above as virglrenderer's macOS 26+
       # dependency; the install here is a no-op that just makes it explicit.
@@ -693,8 +681,8 @@ jobs:
       # published bottle.
       - name: Install kosmickrisp from bottle
         run: |
-          brew install milesbuckton/qemu-virgl/kosmickrisp
-          poured="$(brew info --json=v2 milesbuckton/qemu-virgl/kosmickrisp \
+          brew install bigsaltyfishes/qemu-virgl/kosmickrisp
+          poured="$(brew info --json=v2 bigsaltyfishes/qemu-virgl/kosmickrisp \
             | ruby -rjson -e "puts JSON.parse(STDIN.read)['formulae'][0]['installed'][0]['poured_from_bottle']")"
           if [ "$poured" != "true" ]; then
             echo "::error::kosmickrisp was not poured from the published bottle (poured_from_bottle=${poured:-unknown})"
@@ -703,7 +691,7 @@ jobs:
           echo "ok: kosmickrisp poured from bottle"
       - name: Test QEMU basic functionality
         run: |
-          QV=$(brew --prefix milesbuckton/qemu-virgl/qemu-virgl)/bin
+          QV=$(brew --prefix bigsaltyfishes/qemu-virgl/qemu-virgl)/bin
           "$QV/qemu-system-aarch64" --version
           "$QV/qemu-img" --version
           # Smoke test with teeth. The previous version backgrounded QEMU,
@@ -740,7 +728,7 @@ jobs:
       # display; cocoa would need a window server the runner lacks.)
       - name: Boot QEMU with GPU acceleration headlessly
         run: |
-          QV=$(brew --prefix milesbuckton/qemu-virgl/qemu-virgl)/bin
+          QV=$(brew --prefix bigsaltyfishes/qemu-virgl/qemu-virgl)/bin
           "$QV/qemu-system-aarch64" -machine virt -accel tcg -nographic -m 512M \
             -device virtio-gpu-gl-pci -display egl-headless,gl=es \
             >qemu-gpu-boot.log 2>&1 &
@@ -766,6 +754,8 @@ jobs:
       # Same hard-assertion script the publish job runs, so this exercises the
       # *poured bottles* rather than the freshly-built kegs. It fails the job
       # when the GPU stack is not wired up.
+      - name: Verify x86_64 TCG, SLIRP and GL
+        run: bash ./script/verify-x86_64.sh
       - name: Verify GPU wiring
         run: ./script/verify-gpu-wiring.sh
 

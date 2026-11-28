@@ -57,10 +57,10 @@ contains() {
 # info virglrenderer` warns that the tap formula shadows homebrew/core's of the
 # same name, and a core keg of that name would satisfy the short form and
 # silently probe the wrong dylib.
-qemu_bin="$(brew --prefix milesbuckton/qemu-virgl/qemu-virgl)/bin/qemu-system-aarch64"
-epoxy_dylib="$(brew --prefix milesbuckton/qemu-virgl/libepoxy-angle)/lib/libepoxy.0.dylib"
-virgl_dylib="$(brew --prefix milesbuckton/qemu-virgl/virglrenderer)/lib/libvirglrenderer.1.dylib"
-angle_lib="$(brew --prefix milesbuckton/qemu-virgl/libangle)/lib"
+qemu_bin="$(brew --prefix bigsaltyfishes/qemu-virgl/qemu-virgl)/bin/qemu-system-aarch64"
+epoxy_dylib="$(brew --prefix bigsaltyfishes/qemu-virgl/libepoxy-angle)/lib/libepoxy.0.dylib"
+virgl_dylib="$(brew --prefix bigsaltyfishes/qemu-virgl/virglrenderer)/lib/libvirglrenderer.1.dylib"
+angle_lib="$(brew --prefix bigsaltyfishes/qemu-virgl/libangle)/lib"
 
 echo "=== QEMU links the GPU stack ==="
 check "qemu-system-aarch64 links libepoxy.0.dylib" \
@@ -129,7 +129,7 @@ check "virtio-gpu-gl-pci exposes the venus property" \
 # bodies, so a C `if (...) {` inside one is taken for a shell `if` and every
 # line up to the next `then` -- including the EOF terminator -- is shifted.
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-virgl_prefix="$(brew --prefix milesbuckton/qemu-virgl/virglrenderer)"
+virgl_prefix="$(brew --prefix bigsaltyfishes/qemu-virgl/virglrenderer)"
 venus_probe_dir="$(mktemp -d)"
 trap 'rm -rf "${venus_probe_dir}"' EXIT
 
@@ -176,7 +176,7 @@ if [[ -x "${venus_probe_dir}/probe" ]]
 then
   moltenvk_prefix="$(brew --prefix molten-vk)"
   probe_venus MoltenVK "${moltenvk_prefix}/etc/vulkan/icd.d/MoltenVK_icd.json"
-  if kk_prefix="$(brew --prefix --installed milesbuckton/qemu-virgl/kosmickrisp 2>/dev/null)"
+  if kk_prefix="$(brew --prefix --installed bigsaltyfishes/qemu-virgl/kosmickrisp 2>/dev/null)"
   then
     kk_icds=("${kk_prefix}"/share/vulkan/icd.d/kosmickrisp_mesa_icd*.json)
     probe_venus KosmicKrisp "${kk_icds[0]}"

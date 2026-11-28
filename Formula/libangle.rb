@@ -17,10 +17,6 @@ class Libangle < Formula
   version "main"
   license "BSD-3-Clause"
 
-  bottle do
-    root_url "https://github.com/milesbuckton/homebrew-qemu-virgl/releases/download/latest"
-    sha256 cellar: :any, arm64_golden_gate: "1b7665cfde212b018a170beb3508e5365c8fe49e5fbc00c0d450ca88c9cde7c3"
-  end
 
   # keg_only: ANGLE's public headers are installed into the shared prefix, so a
   # linked keg would put ANGLE's EGL/GLES/KHR headers on the default include
@@ -35,7 +31,7 @@ class Libangle < Formula
   # which is exactly what this formula must never allow.
   keg_only "it puts ANGLE's EGL/GLES/KHR headers on the default include path, shadowing other providers"
 
-  depends_on "milesbuckton/qemu-virgl/gn" => :build
+  depends_on "bigsaltyfishes/qemu-virgl/gn" => :build
   depends_on "ninja" => :build
   # Keep in lockstep with HermeticVenv::PYTHON; style.yml's lockstep check
   # enforces it (a drift would otherwise surface 30 minutes into a publish).
@@ -381,7 +377,7 @@ class Libangle < Formula
         export DYLD_FALLBACK_LIBRARY_PATH="#{opt_lib}:$DYLD_FALLBACK_LIBRARY_PATH"
 
       For full documentation and usage examples, see:
-      https://github.com/milesbuckton/homebrew-qemu-virgl
+      https://github.com/bigsaltyfishes/homebrew-qemu-virgl
     EOS
   end
 

@@ -29,12 +29,12 @@ jobs:
 
     - name: Set up tap
       run: |
-        brew tap milesbuckton/qemu-virgl file://${{ github.workspace }}
-        brew trust milesbuckton/qemu-virgl
-        brew tap-info milesbuckton/qemu-virgl
+        brew tap bigsaltyfishes/qemu-virgl file://${{ github.workspace }}
+        brew trust bigsaltyfishes/qemu-virgl
+        brew tap-info bigsaltyfishes/qemu-virgl
 
     - name: Run brew style
-      run: brew style milesbuckton/qemu-virgl
+      run: brew style bigsaltyfishes/qemu-virgl
 
     # `brew style` only lints; it does not run the audit rules, so offences like
     # a redundant `using:` on a `.git` resource URL pass CI unnoticed. This is
@@ -52,7 +52,7 @@ jobs:
     # rule is present the message is required again, so the exemption cannot
     # rot unnoticed. See AGENTS.md, "Sources are branches, not revisions".
     - name: Run brew audit
-      run: ./script/audit.sh milesbuckton/qemu-virgl
+      run: ./script/audit.sh bigsaltyfishes/qemu-virgl
 
     # The formulae' `test do` blocks deliberately do NOT run here. `brew test`
     # requires the formula to be installed at its latest version
@@ -87,7 +87,7 @@ jobs:
       shell: bash
       run: |
         set -euo pipefail
-        tap_dir="$(brew --repository milesbuckton/qemu-virgl)"
+        tap_dir="$(brew --repository bigsaltyfishes/qemu-virgl)"
         qv="$tap_dir/Formula/qemu-virgl.rb"
         vr="$tap_dir/Formula/virglrenderer.rb"
 

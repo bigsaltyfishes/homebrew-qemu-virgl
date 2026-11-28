@@ -1,7 +1,7 @@
 # 3D accelerated QEMU on macOS (VirGL + Venus)
 
-[![Homebrew style](https://github.com/milesbuckton/homebrew-qemu-virgl/actions/workflows/style.yml/badge.svg)](https://github.com/milesbuckton/homebrew-qemu-virgl/actions/workflows/style.yml)
-[![Publish](https://github.com/milesbuckton/homebrew-qemu-virgl/actions/workflows/publish.yml/badge.svg)](https://github.com/milesbuckton/homebrew-qemu-virgl/actions/workflows/publish.yml)
+[![Homebrew style](https://github.com/bigsaltyfishes/homebrew-qemu-virgl/actions/workflows/style.yml/badge.svg)](https://github.com/bigsaltyfishes/homebrew-qemu-virgl/actions/workflows/style.yml)
+[![Publish](https://github.com/bigsaltyfishes/homebrew-qemu-virgl/actions/workflows/publish.yml/badge.svg)](https://github.com/bigsaltyfishes/homebrew-qemu-virgl/actions/workflows/publish.yml)
 
 QEMU with
 **VirGL/ANGLE OpenGL** acceleration and **Venus Vulkan** pass-through,
@@ -36,8 +36,8 @@ python@3.15` can fight other Python consumers on your system.
 ## Installation
 
 ```sh
-brew tap milesbuckton/qemu-virgl
-brew install milesbuckton/qemu-virgl/qemu-virgl
+brew tap bigsaltyfishes/qemu-virgl
+brew install bigsaltyfishes/qemu-virgl/qemu-virgl
 ```
 
 Bottles are published for the `arm64_golden_gate` bottle tag (Apple Silicon,
@@ -59,7 +59,7 @@ invoke QEMU via its opt path:
 or link it into your `PATH` (shadowing a core-installed `qemu`, if present):
 
 ```sh
-brew link --overwrite --force milesbuckton/qemu-virgl/qemu-virgl
+brew link --overwrite --force bigsaltyfishes/qemu-virgl/qemu-virgl
 ```
 
 The usage examples below assume the link step was performed; otherwise prefix
@@ -78,7 +78,7 @@ The formula installs its dependencies automatically:
 > `molten-vk` installed so Vulkan calls reach Apple Metal via MoltenVK), while the
 > GL path stays on ANGLE. Pre-built bottles for
 > Apple Silicon are published to a permanent release tagged
-> [`latest`](https://github.com/milesbuckton/homebrew-qemu-virgl/releases/tag/latest);
+> [`latest`](https://github.com/bigsaltyfishes/homebrew-qemu-virgl/releases/tag/latest);
 > the `publish.yml` workflow is manual (`workflow_dispatch` only), builds and
 > smoke-tests them on macOS, then republishes the assets in place and, once the poured bottles pass
 > verification, recreates the release object. The tag's name never changes,
@@ -213,7 +213,7 @@ only Mesa's KosmicKrisp Vulkan driver from the `miles.buckton/mesa` fork's
 lands on the loader's default search path. Select it per process:
 
 ```sh
-export VK_DRIVER_FILES="$(echo "$(brew --prefix milesbuckton/qemu-virgl/kosmickrisp)"/share/vulkan/icd.d/kosmickrisp_mesa_icd*.json)"
+export VK_DRIVER_FILES="$(echo "$(brew --prefix bigsaltyfishes/qemu-virgl/kosmickrisp)"/share/vulkan/icd.d/kosmickrisp_mesa_icd*.json)"
 export VK_ICD_FILENAMES="$VK_DRIVER_FILES"   # for older Vulkan loaders
 ```
 
@@ -260,8 +260,8 @@ bottle), so the KosmicKrisp probe runs on every publish.
 ## Troubleshooting
 
 - **`xcode-select -p` points to CommandLineTools** → install full Xcode; the GL/ANGLE build will not work with Command Line Tools alone.
-- **libepoxy symlink conflicts** → re-run the optional link step from Installation: `brew link --overwrite --force milesbuckton/qemu-virgl/qemu-virgl`.
-- **Build failures** → `brew cleanup && brew uninstall milesbuckton/qemu-virgl/qemu-virgl && brew install -v milesbuckton/qemu-virgl/qemu-virgl`.
+- **libepoxy symlink conflicts** → re-run the optional link step from Installation: `brew link --overwrite --force bigsaltyfishes/qemu-virgl/qemu-virgl`.
+- **Build failures** → `brew cleanup && brew uninstall bigsaltyfishes/qemu-virgl/qemu-virgl && brew install -v bigsaltyfishes/qemu-virgl/qemu-virgl`.
 
 ## Layout
 

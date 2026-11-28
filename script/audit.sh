@@ -75,7 +75,7 @@
 
 set -euo pipefail
 
-tap="${1:-milesbuckton/qemu-virgl}"
+tap="${1:-bigsaltyfishes/qemu-virgl}"
 tap_dir="$(brew --repository "${tap}")"
 brew_repository="$(brew --repository)"
 

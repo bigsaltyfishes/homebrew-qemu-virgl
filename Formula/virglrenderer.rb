@@ -13,10 +13,6 @@ class Virglrenderer < Formula
   version "main"
   license "MIT"
 
-  bottle do
-    root_url "https://github.com/milesbuckton/homebrew-qemu-virgl/releases/download/latest"
-    sha256 arm64_golden_gate: "bbed021c2c1b77faa0d937139751563cf857151693bd352ec81e6349b41c4dae"
-  end
 
   keg_only "it shadows the core virglrenderer formula"
 
@@ -38,8 +34,8 @@ class Virglrenderer < Formula
   depends_on "vulkan-headers" => :build
   # Metal/venus on Apple Silicon only; refuse Linux Homebrew cleanly.
   depends_on :macos
-  depends_on "milesbuckton/qemu-virgl/libangle"
-  depends_on "milesbuckton/qemu-virgl/libepoxy-angle"
+  depends_on "bigsaltyfishes/qemu-virgl/libangle"
+  depends_on "bigsaltyfishes/qemu-virgl/libepoxy-angle"
   depends_on "molten-vk"
   depends_on "vulkan-loader"
 
@@ -47,7 +43,7 @@ class Virglrenderer < Formula
   # the default). Pulled in wherever it can run, so --host-vulkan-driver
   # kosmickrisp never fails for a missing install; it needs macOS 26+.
   on_tahoe :or_newer do
-    depends_on "milesbuckton/qemu-virgl/kosmickrisp"
+    depends_on "bigsaltyfishes/qemu-virgl/kosmickrisp"
   end
 
   # Meson subproject of the build. The wrap file in the fork pins v1.1.3
@@ -123,8 +119,8 @@ class Virglrenderer < Formula
     # ENV["PYTHON"], so the venv bin must lead PATH for the mako check to pass.
     ENV.prepend_path "PATH", venv_path/"bin"
 
-    epoxy = Formula["milesbuckton/qemu-virgl/libepoxy-angle"]
-    angle = Formula["milesbuckton/qemu-virgl/libangle"]
+    epoxy = Formula["bigsaltyfishes/qemu-virgl/libepoxy-angle"]
+    angle = Formula["bigsaltyfishes/qemu-virgl/libangle"]
 
     vulkan = Formula["vulkan-loader"]
     spice = Formula["spice-protocol"]

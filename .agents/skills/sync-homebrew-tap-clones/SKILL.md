@@ -5,17 +5,17 @@ description: >-
   Sync local Homebrew tap clones after a publish rewrites main and moves the
   latest tag. Use when the user asks to reset/pull their tap clones, sync the
   developer and /opt Homebrew tap repos, or refresh local latest tags after a
-  release/publish run for milesbuckton/qemu-virgl.
+  release/publish run for bigsaltyfishes/qemu-virgl.
 ---
 # Sync Homebrew Tap Clones
 
-Resets local clones of `milesbuckton/homebrew-qemu-virgl` to `origin/main` and refreshes the local `latest` tag **without modifying remote tags or branches**.
+Resets local clones of `bigsaltyfishes/homebrew-qemu-virgl` to `origin/main` and refreshes the local `latest` tag **without modifying remote tags or branches**.
 
 ## Clones to Sync
 
 Resolve and deduplicate target paths:
 1. **Developer clone**: Current repository (`git rev-parse --show-toplevel`) or default fallback `/Users/milesbuckton/Developer/homebrew-qemu-virgl`.
-2. **Homebrew tap clone**: Resolve with `brew --repository milesbuckton/qemu-virgl` (typically `/opt/homebrew/Library/Taps/milesbuckton/homebrew-qemu-virgl`).
+2. **Homebrew tap clone**: Resolve with `brew --repository bigsaltyfishes/qemu-virgl` (typically `/opt/homebrew/Library/Taps/bigsaltyfishes/homebrew-qemu-virgl`).
 
 If a path does not exist, report it and continue with the remaining clone. If both paths resolve to the same location, process it only once.
 

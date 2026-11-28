@@ -6,10 +6,6 @@ class LibepoxyAngle < Formula
   version "master"
   license "MIT"
 
-  bottle do
-    root_url "https://github.com/milesbuckton/homebrew-qemu-virgl/releases/download/latest"
-    sha256 cellar: :any, arm64_golden_gate: "7f4f68e941416ca06b66a641047bd0240597527b234cec692db672874a804a78"
-  end
 
   # keg_only: this tap intentionally replaces the standard `libepoxy` and both
   # ship headers at include/epoxy/*. Installing ours into /opt/homebrew would
@@ -29,7 +25,7 @@ class LibepoxyAngle < Formula
   depends_on "python@3.15" => :build
   # dlopens the tap's Metal-backed ANGLE; macOS only.
   depends_on :macos
-  depends_on "milesbuckton/qemu-virgl/libangle"
+  depends_on "bigsaltyfishes/qemu-virgl/libangle"
 
   # meson + ninja against a Homebrew-provided ANGLE, with no subprojects, so
   # the build never needs the network. Make that explicit.
@@ -38,8 +34,8 @@ class LibepoxyAngle < Formula
   def install
     mkdir "build" do
       system "meson", *std_meson_args,
-             "-Dc_args=-I#{formula_opt_prefix("milesbuckton/qemu-virgl/libangle")}/include",
-             "-Dc_link_args=-L#{formula_opt_prefix("milesbuckton/qemu-virgl/libangle")}/lib",
+             "-Dc_args=-I#{formula_opt_prefix("bigsaltyfishes/qemu-virgl/libangle")}/include",
+             "-Dc_link_args=-L#{formula_opt_prefix("bigsaltyfishes/qemu-virgl/libangle")}/lib",
              "-Degl=yes", "-Dx11=false",
              ".."
       system "ninja", "-v"
@@ -48,7 +44,7 @@ class LibepoxyAngle < Formula
   end
 
   test do
-    angle = formula_opt_prefix("milesbuckton/qemu-virgl/libangle")
+    angle = formula_opt_prefix("bigsaltyfishes/qemu-virgl/libangle")
 
     (testpath/"test.c").write <<~EOS
       #include <epoxy/egl.h>

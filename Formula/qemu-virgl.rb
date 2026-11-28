@@ -6,7 +6,7 @@ class QemuVirgl < Formula
   include HermeticVenv
   include WrapGuard
 
-  desc "Emulator for AArch64 with VirGL + Venus GPU acceleration"
+  desc "Emulator for AArch64 and x86-64 with VirGL and Venus GPU acceleration"
   homepage "https://www.qemu.org/"
   # NoSubmoduleGitDownloadStrategy skips QEMU's 15 `roms/*` submodules (and the
   # one under `tests/`). None of them is needed here: every ROM blob the
@@ -18,10 +18,6 @@ class QemuVirgl < Formula
   version "master"
   license "GPL-2.0-only"
 
-  bottle do
-    root_url "https://github.com/milesbuckton/homebrew-qemu-virgl/releases/download/latest"
-    sha256 arm64_golden_gate: "4d486d28ffe00b4cb4f76e63aaf9fb641119e07f1850f3755de7edfba6e00226"
-  end
 
   # keg_only: this tap intentionally replaces the standard `qemu` keg. Without
   # this line, `brew install` links qemu-system-aarch64/qemu-img/etc. into
@@ -29,7 +25,7 @@ class QemuVirgl < Formula
   # i.e. the common case — contradicting the README, which documents the keg
   # as not linked by default. Invoke via the opt path
   # (`$(brew --prefix)/opt/qemu-virgl/bin`) or link deliberately with
-  # `brew link --overwrite --force milesbuckton/qemu-virgl/qemu-virgl`.
+  # `brew link --overwrite --force bigsaltyfishes/qemu-virgl/qemu-virgl`.
   keg_only "it shadows the core qemu formula"
 
   depends_on "libtool" => :build
@@ -51,9 +47,9 @@ class QemuVirgl < Formula
   # Cocoa/HVF-only build; refuse a Linux Homebrew source build at dependency
   # resolution instead of dying mid-configure.
   depends_on :macos
-  depends_on "milesbuckton/qemu-virgl/libangle"
-  depends_on "milesbuckton/qemu-virgl/libepoxy-angle"
-  depends_on "milesbuckton/qemu-virgl/virglrenderer"
+  depends_on "bigsaltyfishes/qemu-virgl/libangle"
+  depends_on "bigsaltyfishes/qemu-virgl/libepoxy-angle"
+  depends_on "bigsaltyfishes/qemu-virgl/virglrenderer"
   depends_on "ncurses"
   depends_on "pixman"
   depends_on "snappy"
@@ -123,9 +119,9 @@ class QemuVirgl < Formula
     ENV.prepend_path "PYTHONPATH", venv_site_packages(venv_python)
 
     # Set library paths
-    angle_prefix = formula_opt_prefix("milesbuckton/qemu-virgl/libangle")
-    epoxy_prefix = formula_opt_prefix("milesbuckton/qemu-virgl/libepoxy-angle")
-    virgl_prefix = formula_opt_prefix("milesbuckton/qemu-virgl/virglrenderer")
+    angle_prefix = formula_opt_prefix("bigsaltyfishes/qemu-virgl/libangle")
+    epoxy_prefix = formula_opt_prefix("bigsaltyfishes/qemu-virgl/libepoxy-angle")
+    virgl_prefix = formula_opt_prefix("bigsaltyfishes/qemu-virgl/virglrenderer")
 
     # libepoxy-angle is keg_only, so point pkg-config at its .pc file (qemu's
     # meson uses `dependency('epoxy')` to detect it).
@@ -211,7 +207,7 @@ class QemuVirgl < Formula
     smbd = HOMEBREW_PREFIX/"sbin/samba-dot-org-smbd"
     args << "--smbd=#{smbd}" if smbd.executable?
 
-    args << "--target-list=aarch64-softmmu"
+    args << "--target-list=aarch64-softmmu,x86_64-softmmu"
 
     # meson only consults a wrap when it must download, so a branch move that
     # bumps the wrap's revision leaves the staged copy silently stale (older
@@ -276,7 +272,7 @@ class QemuVirgl < Formula
         -device virtio-gpu-gl-pci,venus=on,blob=on,hostmem=512M
 
       For detailed usage examples, see:
-      https://github.com/milesbuckton/homebrew-qemu-virgl
+      https://github.com/bigsaltyfishes/homebrew-qemu-virgl
     EOS
   end
 
@@ -285,6 +281,9 @@ class QemuVirgl < Formula
 
     # Test basic system emulator
     assert_match expected, shell_output("#{bin}/qemu-system-aarch64 --version")
+    assert_match expected, shell_output("#{bin}/qemu-system-x86_64 --version")
+    assert_match(/\buser\b/, shell_output("#{bin}/qemu-system-x86_64 -netdev help"))
+    assert_match "virtio-gpu-gl-pci", shell_output("#{bin}/qemu-system-x86_64 -device help")
 
     # Test disk image tools (offline, synthetic image)
     system bin/"qemu-img", "create", "-f", "raw", testpath/"test.img", "1M"

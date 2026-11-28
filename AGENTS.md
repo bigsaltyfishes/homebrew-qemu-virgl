@@ -540,7 +540,7 @@ is incompatible with GitHub immutable releases.
 ## Local install
 
 ```sh
-brew install milesbuckton/qemu-virgl/qemu-virgl
+brew install bigsaltyfishes/qemu-virgl/qemu-virgl
 ```
 
 The formulae intentionally shadow the standard `qemu`/`libepoxy` kegs and are
